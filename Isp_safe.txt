@@ -1,0 +1,597 @@
+#!/bin/bash
+
+# Country | City | ISP Domain
+
+declare -a ISPS=(
+"Germany|Aachen|rwth-aachen.de"
+"Germany|Berlin|telekom.de"
+"Germany|Frankfurt|telekom.de"
+"Germany|Munich|telekom.de"
+"Germany|Frankfurt|vodafone.de"
+"Germany|Munich|telefonica.de"
+"Germany|Hamburg|1und1.de"
+"Germany|Cologne|netcologne.de"
+"Germany|Berlin|dfn.de"
+"Germany|Frankfurt|de-cix.net"
+
+"France|Paris|orange.fr"
+"France|Lyon|orange.fr"
+"France|Marseille|orange.fr"
+"France|Paris|free.fr"
+"France|Paris|sfr.fr"
+"France|Paris|bouyguestelecom.fr"
+"France|Paris|renater.fr"
+"France|Paris|france-ix.net"
+
+"UK|London|bt.com"
+"UK|Manchester|bt.com"
+"UK|Birmingham|bt.com"
+"UK|London|virginmedia.com"
+"UK|London|sky.com"
+"UK|London|vodafone.co.uk"
+"UK|London|ee.co.uk"
+"UK|London|talktalk.co.uk"
+"UK|London|jisc.ac.uk"
+"UK|London|linx.net"
+
+"Netherlands|Amsterdam|kpn.com"
+"Netherlands|Rotterdam|kpn.com"
+"Netherlands|Amsterdam|ziggo.nl"
+"Netherlands|Amsterdam|vodafone.nl"
+"Netherlands|Amsterdam|xs4all.nl"
+"Netherlands|Amsterdam|surf.nl"
+"Netherlands|Amsterdam|ams-ix.net"
+
+"Belgium|Brussels|proximus.be"
+"Belgium|Brussels|telenet.be"
+"Belgium|Brussels|orange.be"
+"Belgium|Brussels|belnet.be"
+
+"Switzerland|Zurich|swisscom.ch"
+"Switzerland|Geneva|sunrise.ch"
+"Switzerland|Zurich|salt.ch"
+"Switzerland|Zurich|switch.ch"
+
+"Austria|Vienna|a1.net"
+"Austria|Vienna|magenta.at"
+"Austria|Vienna|drei.at"
+"Austria|Vienna|aco.net"
+
+"Italy|Rome|tim.it"
+"Italy|Milan|tim.it"
+"Italy|Rome|vodafone.it"
+"Italy|Milan|fastweb.it"
+"Italy|Rome|windtre.it"
+"Italy|Rome|garr.it"
+"Italy|Milan|mix-it.net"
+
+"Spain|Madrid|telefonica.com"
+"Spain|Barcelona|telefonica.com"
+"Spain|Madrid|movistar.es"
+"Spain|Madrid|vodafone.es"
+"Spain|Madrid|orange.es"
+"Spain|Madrid|rediris.es"
+
+"Portugal|Lisbon|meo.pt"
+"Portugal|Lisbon|nos.pt"
+"Portugal|Lisbon|vodafone.pt"
+"Portugal|Lisbon|fccn.pt"
+
+"Ireland|Dublin|eir.ie"
+"Ireland|Dublin|virginmedia.ie"
+"Ireland|Dublin|vodafone.ie"
+"Ireland|Dublin|heanet.ie"
+
+"Norway|Oslo|telenor.no"
+"Norway|Oslo|telia.no"
+"Norway|Oslo|uninett.no"
+
+"Sweden|Stockholm|telia.se"
+"Sweden|Stockholm|tele2.se"
+"Sweden|Stockholm|bahnhof.se"
+"Sweden|Stockholm|sunet.se"
+"Sweden|Stockholm|netnod.se"
+
+"Denmark|Copenhagen|telenor.dk"
+"Denmark|Copenhagen|tdc.dk"
+"Denmark|Copenhagen|3.dk"
+"Denmark|Copenhagen|dtu.dk"
+
+"Finland|Helsinki|elisa.fi"
+"Finland|Helsinki|dna.fi"
+"Finland|Helsinki|telia.fi"
+"Finland|Helsinki|funet.fi"
+
+"Iceland|Reykjavik|siminn.is"
+"Iceland|Reykjavik|vodafone.is"
+"Iceland|Reykjavik|nova.is"
+"Iceland|Reykjavik|hi.is"
+
+"Poland|Warsaw|orange.pl"
+"Poland|Warsaw|play.pl"
+"Poland|Warsaw|plus.pl"
+"Poland|Warsaw|t-mobile.pl"
+"Poland|Poznan|pionier.net.pl"
+
+"Czech Republic|Prague|o2.cz"
+"Czech Republic|Prague|t-mobile.cz"
+"Czech Republic|Prague|vodafone.cz"
+"Czech Republic|Prague|cesnet.cz"
+"Czech Republic|Prague|nix.cz"
+
+"Slovakia|Bratislava|telekom.sk"
+"Slovakia|Bratislava|orange.sk"
+"Slovakia|Bratislava|o2.sk"
+"Slovakia|Bratislava|sanet.sk"
+
+"Hungary|Budapest|telekom.hu"
+"Hungary|Budapest|yettel.hu"
+"Hungary|Budapest|vodafone.hu"
+"Hungary|Budapest|niif.hu"
+"Hungary|Budapest|bix.hu"
+
+"Romania|Bucharest|rdsnet.ro"
+"Romania|Bucharest|orange.ro"
+"Romania|Bucharest|vodafone.ro"
+"Romania|Bucharest|telekom.ro"
+
+"Bulgaria|Sofia|vivacom.bg"
+"Bulgaria|Sofia|a1.bg"
+"Bulgaria|Sofia|yettel.bg"
+"Bulgaria|Sofia|bix.bg"
+
+"Greece|Athens|cosmote.gr"
+"Greece|Athens|vodafone.gr"
+"Greece|Athens|nova.gr"
+"Greece|Athens|grnet.gr"
+"Greece|Athens|gr-ix.gr"
+
+"Croatia|Zagreb|t.ht.hr"
+"Croatia|Zagreb|a1.hr"
+"Croatia|Zagreb|telemach.hr"
+"Croatia|Zagreb|carnet.hr"
+
+"Serbia|Belgrade|mts.rs"
+"Serbia|Belgrade|yettel.rs"
+"Serbia|Belgrade|a1.rs"
+"Serbia|Belgrade|sbb.rs"
+
+"Slovenia|Ljubljana|telekom.si"
+"Slovenia|Ljubljana|a1.si"
+"Slovenia|Ljubljana|telemach.si"
+"Slovenia|Ljubljana|arnes.si"
+
+"Ukraine|Kyiv|ukrtelecom.ua"
+"Ukraine|Kyiv|kyivstar.ua"
+"Ukraine|Kyiv|vodafone.ua"
+"Ukraine|Kyiv|lifecell.ua"
+"Ukraine|Kyiv|datagroup.ua"
+"Ukraine|Kyiv|triolan.com"
+
+"Estonia|Tallinn|telia.ee"
+"Estonia|Tallinn|elisa.ee"
+"Estonia|Tallinn|tele2.ee"
+"Estonia|Tartu|eenet.ee"
+
+"Latvia|Riga|telia.lv"
+"Latvia|Riga|lmt.lv"
+"Latvia|Riga|tele2.lv"
+
+"Lithuania|Vilnius|telia.lt"
+"Lithuania|Vilnius|bite.lt"
+"Lithuania|Vilnius|tele2.lt"
+"Lithuania|Vilnius|litnet.lt"
+
+"Luxembourg|Luxembourg|post.lu"
+"Luxembourg|Luxembourg|tango.lu"
+"Luxembourg|Luxembourg|restena.lu"
+
+"Malta|Valletta|go.com.mt"
+"Malta|Valletta|melita.com"
+"Malta|Valletta|epic.com.mt"
+
+"Cyprus|Nicosia|cyta.com.cy"
+"Cyprus|Nicosia|primetel.com.cy"
+
+"USA|New York|verizon.com"
+"USA|Los Angeles|spectrum.com"
+"USA|Chicago|att.com"
+"USA|Dallas|att.com"
+"USA|Miami|att.com"
+"USA|Seattle|comcast.com"
+"USA|New York|comcast.com"
+"USA|New York|optimum.net"
+"USA|Los Angeles|cox.com"
+"USA|Los Angeles|verizon.com"
+"USA|Denver|centurylink.com"
+"USA|Denver|lumen.com"
+"USA|Atlanta|t-mobile.com"
+"USA|Atlanta|frontier.com"
+"USA|Houston|windstream.com"
+"USA|San Jose|he.net"
+"USA|San Jose|sonic.net"
+"USA|Washington DC|cogentco.com"
+"USA|Chicago|gtt.net"
+"USA|New York|zayo.com"
+"USA|Boston|mit.edu"
+"USA|San Francisco|stanford.edu"
+"USA|Berkeley|berkeley.edu"
+"USA|Ann Arbor|internet2.edu"
+"USA|Ashburn|equinix.com"
+
+"Canada|Toronto|bell.ca"
+"Canada|Montreal|bell.ca"
+"Canada|Vancouver|telus.com"
+"Canada|Calgary|telus.com"
+"Canada|Toronto|rogers.com"
+"Canada|Vancouver|shaw.ca"
+"Canada|Montreal|videotron.com"
+"Canada|Toronto|cogeco.ca"
+"Canada|Regina|sasktel.com"
+"Canada|Halifax|eastlink.ca"
+"Canada|Ottawa|canarie.ca"
+
+"Mexico|Mexico City|telmex.com"
+"Mexico|Mexico City|telcel.com"
+"Mexico|Mexico City|att.com.mx"
+"Mexico|Mexico City|totalplay.com.mx"
+"Mexico|Mexico City|izzi.mx"
+"Mexico|Mexico City|unam.mx"
+
+"Brazil|Sao Paulo|telefonica.com.br"
+"Brazil|Rio de Janeiro|claro.com.br"
+"Brazil|Sao Paulo|vivo.com.br"
+"Brazil|Sao Paulo|claro.com.br"
+"Brazil|Sao Paulo|tim.com.br"
+"Brazil|Rio de Janeiro|oi.com.br"
+"Brazil|Curitiba|algartelecom.com.br"
+"Brazil|Sao Paulo|nic.br"
+"Brazil|Rio de Janeiro|rnp.br"
+"Brazil|Sao Paulo|ix.br"
+
+"Argentina|Buenos Aires|telefonica.com.ar"
+"Argentina|Buenos Aires|movistar.com.ar"
+"Argentina|Buenos Aires|claro.com.ar"
+"Argentina|Buenos Aires|telecom.com.ar"
+"Argentina|Buenos Aires|personal.com.ar"
+"Argentina|Buenos Aires|arsat.com.ar"
+
+"Chile|Santiago|movistar.cl"
+"Chile|Santiago|entel.cl"
+"Chile|Santiago|claro.cl"
+"Chile|Santiago|vtr.cl"
+"Chile|Santiago|wom.cl"
+"Chile|Santiago|reuna.cl"
+
+"Colombia|Bogota|telefonica.com.co"
+"Colombia|Bogota|claro.com.co"
+"Colombia|Bogota|movistar.com.co"
+"Colombia|Bogota|tigo.com.co"
+"Colombia|Bogota|etb.com.co"
+
+"Peru|Lima|telefonica.com.pe"
+"Peru|Lima|movistar.com.pe"
+"Peru|Lima|claro.com.pe"
+"Peru|Lima|entel.pe"
+"Peru|Lima|bitel.com.pe"
+
+"Uruguay|Montevideo|antel.com.uy"
+"Uruguay|Montevideo|claro.com.uy"
+"Uruguay|Montevideo|movistar.com.uy"
+
+"Paraguay|Asuncion|tigo.com.py"
+"Paraguay|Asuncion|personal.com.py"
+"Paraguay|Asuncion|claro.com.py"
+"Paraguay|Asuncion|copaco.com.py"
+
+"Bolivia|La Paz|entel.bo"
+"Bolivia|La Paz|tigo.bo"
+"Bolivia|La Paz|viva.com.bo"
+
+"Ecuador|Quito|cnt.gob.ec"
+"Ecuador|Quito|claro.com.ec"
+"Ecuador|Quito|movistar.com.ec"
+"Ecuador|Quito|netlife.ec"
+
+"Australia|Sydney|telstra.com"
+"Australia|Melbourne|telstra.com"
+"Australia|Brisbane|telstra.com"
+"Australia|Perth|telstra.com"
+"Australia|Sydney|optus.com.au"
+"Australia|Sydney|tpg.com.au"
+"Australia|Melbourne|iinet.net.au"
+"Australia|Sydney|vodafone.com.au"
+"Australia|Canberra|aarnet.edu.au"
+
+"New Zealand|Auckland|spark.co.nz"
+"New Zealand|Wellington|spark.co.nz"
+"New Zealand|Auckland|one.nz"
+"New Zealand|Auckland|2degrees.nz"
+"New Zealand|Wellington|vocus.co.nz"
+"New Zealand|Wellington|reannz.co.nz"
+
+"Japan|Tokyo|ntt.com"
+"Japan|Osaka|ntt.com"
+"Japan|Nagoya|kddi.com"
+"Japan|Tokyo|kddi.com"
+"Japan|Tokyo|softbank.jp"
+"Japan|Tokyo|iij.ad.jp"
+"Japan|Tokyo|ocn.ne.jp"
+"Japan|Tokyo|so-net.ne.jp"
+"Japan|Tokyo|rakuten.co.jp"
+"Japan|Tokyo|wide.ad.jp"
+"Japan|Tokyo|jpix.ad.jp"
+"Japan|Fukuoka|sakura.ad.jp"
+"Japan|Sapporo|ntt.com"
+
+"South Korea|Seoul|kt.com"
+"South Korea|Busan|kt.com"
+"South Korea|Seoul|skbroadband.com"
+"South Korea|Seoul|lguplus.com"
+"South Korea|Seoul|sktelecom.com"
+"South Korea|Daejeon|kreonet.net"
+"South Korea|Seoul|kisa.or.kr"
+
+"China|Beijing|chinamobile.com"
+"China|Shanghai|chinamobile.com"
+"China|Guangzhou|chinatelecom.com.cn"
+"China|Beijing|chinaunicom.com"
+"China|Beijing|cernet.edu.cn"
+"China|Beijing|cstnet.cn"
+"China|Beijing|tsinghua.edu.cn"
+"China|Shenzhen|chinatelecom.com.cn"
+"China|Chengdu|chinaunicom.com"
+
+"Hong Kong|Hong Kong|hkbn.net"
+"Hong Kong|Hong Kong|pccw.com"
+"Hong Kong|Hong Kong|hgc.com.hk"
+"Hong Kong|Hong Kong|hkt.com"
+"Hong Kong|Hong Kong|cuhk.edu.hk"
+
+"Taiwan|Taipei|cht.com.tw"
+"Taiwan|Taipei|fetnet.net"
+"Taiwan|Taipei|twm.com.tw"
+"Taiwan|Taipei|hinet.net"
+"Taiwan|Taipei|tanet.edu.tw"
+"Taiwan|Taipei|twnic.net.tw"
+
+"Singapore|Singapore|singtel.com"
+"Singapore|Singapore|starhub.com"
+"Singapore|Singapore|m1.com.sg"
+"Singapore|Singapore|singnet.com.sg"
+"Singapore|Singapore|nus.edu.sg"
+
+"Malaysia|Kuala Lumpur|tm.com.my"
+"Malaysia|Kuala Lumpur|maxis.com.my"
+"Malaysia|Kuala Lumpur|celcom.com.my"
+"Malaysia|Kuala Lumpur|digi.com.my"
+"Malaysia|Kuala Lumpur|unifi.com.my"
+"Malaysia|Kuala Lumpur|umobile.my"
+"Malaysia|Kuala Lumpur|myren.net.my"
+
+"Thailand|Bangkok|ais.co.th"
+"Thailand|Bangkok|truecorp.co.th"
+"Thailand|Bangkok|dtac.co.th"
+"Thailand|Bangkok|3bb.co.th"
+"Thailand|Bangkok|uni.net.th"
+
+"Vietnam|Hanoi|viettel.com.vn"
+"Vietnam|Ho Chi Minh City|vnpt.com.vn"
+"Vietnam|Hanoi|fpt.vn"
+"Vietnam|Ho Chi Minh City|mobifone.vn"
+
+"Indonesia|Jakarta|telkom.co.id"
+"Indonesia|Jakarta|telkomsel.com"
+"Indonesia|Jakarta|indosatooredoo.com"
+"Indonesia|Jakarta|xl.co.id"
+"Indonesia|Jakarta|biznet.id"
+"Indonesia|Depok|ui.ac.id"
+
+"Philippines|Manila|pldt.com"
+"Philippines|Manila|globe.com.ph"
+"Philippines|Manila|convergeict.com"
+"Philippines|Manila|smart.com.ph"
+"Philippines|Manila|dito.ph"
+
+"India|Mumbai|airtel.in"
+"India|Delhi|airtel.in"
+"India|Bangalore|airtel.in"
+"India|Mumbai|jio.com"
+"India|Delhi|jio.com"
+"India|Mumbai|myvi.in"
+"India|Delhi|bsnl.co.in"
+"India|Bangalore|actcorp.in"
+"India|Mumbai|tatacommunications.com"
+"India|Chennai|airtel.in"
+"India|Kolkata|bsnl.co.in"
+"India|Hyderabad|jio.com"
+"India|Delhi|nkn.in"
+
+"Pakistan|Karachi|ptcl.com.pk"
+"Pakistan|Lahore|ptcl.com.pk"
+"Pakistan|Islamabad|jazz.com.pk"
+"Pakistan|Islamabad|zong.com.pk"
+"Pakistan|Islamabad|telenor.com.pk"
+"Pakistan|Islamabad|ufone.com"
+"Pakistan|Islamabad|nayatel.com"
+"Pakistan|Islamabad|hec.gov.pk"
+
+"Bangladesh|Dhaka|grameenphone.com"
+"Bangladesh|Dhaka|robi.com.bd"
+"Bangladesh|Dhaka|banglalink.net"
+"Bangladesh|Dhaka|btcl.gov.bd"
+
+"Sri Lanka|Colombo|dialog.lk"
+"Sri Lanka|Colombo|slt.lk"
+"Sri Lanka|Colombo|mobitel.lk"
+
+"Nepal|Kathmandu|ntc.net.np"
+"Nepal|Kathmandu|ncell.axiata.com"
+"Nepal|Kathmandu|worldlink.com.np"
+"Nepal|Kathmandu|vianet.com.np"
+
+"Turkey|Istanbul|turkcell.com.tr"
+"Turkey|Ankara|turkcell.com.tr"
+"Turkey|Istanbul|turktelekom.com.tr"
+"Turkey|Istanbul|vodafone.com.tr"
+"Turkey|Istanbul|superonline.net"
+"Turkey|Ankara|ulakbim.gov.tr"
+
+"UAE|Dubai|etisalat.ae"
+"UAE|Abu Dhabi|etisalat.ae"
+"UAE|Dubai|du.ae"
+"UAE|Abu Dhabi|du.ae"
+
+"Saudi Arabia|Riyadh|stc.com.sa"
+"Saudi Arabia|Jeddah|stc.com.sa"
+"Saudi Arabia|Riyadh|mobily.com.sa"
+"Saudi Arabia|Riyadh|zain.com.sa"
+
+"Qatar|Doha|ooredoo.qa"
+"Qatar|Doha|vodafone.qa"
+
+"Kuwait|Kuwait City|ooredoo.com.kw"
+"Kuwait|Kuwait City|zain.com"
+"Kuwait|Kuwait City|stc.com.kw"
+
+"Bahrain|Manama|batelco.com"
+"Bahrain|Manama|stc.com.bh"
+
+"Oman|Muscat|omantel.om"
+"Oman|Muscat|ooredoo.om"
+
+"Jordan|Amman|orange.jo"
+"Jordan|Amman|zain.jo"
+"Jordan|Amman|umniah.com"
+
+"South Africa|Johannesburg|telkom.co.za"
+"South Africa|Cape Town|telkom.co.za"
+"South Africa|Johannesburg|vodacom.co.za"
+"South Africa|Johannesburg|mtn.co.za"
+"South Africa|Cape Town|rain.co.za"
+"South Africa|Johannesburg|afrihost.com"
+"South Africa|Cape Town|tenet.ac.za"
+"South Africa|Johannesburg|teraco.co.za"
+
+"Egypt|Cairo|te.eg"
+"Egypt|Cairo|vodafone.com.eg"
+"Egypt|Cairo|orange.eg"
+"Egypt|Cairo|etisalat.eg"
+
+"Morocco|Casablanca|maroc-telecom.ma"
+"Morocco|Rabat|orange.ma"
+"Morocco|Rabat|inwi.ma"
+
+"Algeria|Algiers|algerietelecom.dz"
+"Algeria|Algiers|djezzy.dz"
+"Algeria|Algiers|ooredoo.dz"
+"Algeria|Algiers|mobilis.dz"
+
+"Tunisia|Tunis|tunisie-telecom.tn"
+"Tunisia|Tunis|ooredoo.tn"
+"Tunisia|Tunis|orange.tn"
+
+"Kenya|Nairobi|safaricom.co.ke"
+"Kenya|Nairobi|airtelkenya.com"
+"Kenya|Nairobi|telkom.co.ke"
+"Kenya|Nairobi|kenet.or.ke"
+
+"Nigeria|Lagos|mtn.ng"
+"Nigeria|Lagos|airtel.com.ng"
+"Nigeria|Lagos|9mobile.com.ng"
+"Nigeria|Lagos|spectranet.com.ng"
+
+"Ghana|Accra|mtn.com.gh"
+"Ghana|Accra|vodafone.com.gh"
+"Ghana|Accra|airteltigo.com.gh"
+
+"Uganda|Kampala|mtn.co.ug"
+"Uganda|Kampala|airtel.co.ug"
+
+"Tanzania|Dar es Salaam|vodacom.co.tz"
+"Tanzania|Dar es Salaam|tigo.co.tz"
+"Tanzania|Dar es Salaam|airtel.co.tz"
+
+"Russia|Moscow|mts.ru"
+"Russia|Saint Petersburg|rostelecom.ru"
+"Russia|Moscow|rostelecom.ru"
+"Russia|Moscow|beeline.ru"
+"Russia|Moscow|megafon.ru"
+"Russia|Moscow|tele2.ru"
+"Russia|Moscow|dom.ru"
+"Russia|Novosibirsk|rostelecom.ru"
+"Russia|Yekaterinburg|mts.ru"
+
+"Kazakhstan|Almaty|kazakhtelecom.kz"
+"Kazakhstan|Astana|beeline.kz"
+"Kazakhstan|Astana|kcell.kz"
+"Kazakhstan|Astana|tele2.kz"
+
+"Uzbekistan|Tashkent|uztelecom.uz"
+"Uzbekistan|Tashkent|ucell.uz"
+"Uzbekistan|Tashkent|beeline.uz"
+
+"Georgia|Tbilisi|silknet.com"
+"Georgia|Tbilisi|magticom.ge"
+"Georgia|Tbilisi|grena.ge"
+
+"Armenia|Yerevan|ucom.am"
+"Armenia|Yerevan|telecomarmenia.am"
+"Armenia|Yerevan|viva.am"
+
+"Azerbaijan|Baku|azercell.com"
+"Azerbaijan|Baku|azertelecom.az"
+"Azerbaijan|Baku|bakcell.com"
+"Azerbaijan|Baku|aztelekom.az"
+)
+
+for ENTRY in "${ISPS[@]}"; do
+
+IFS='|' read -r COUNTRY CITY ISP_DOMAIN <<< "$ENTRY"
+
+echo
+echo "=========================================="
+echo "Country : $COUNTRY"
+echo "City    : $CITY"
+echo "Domain  : $ISP_DOMAIN"
+echo "=========================================="
+
+echo
+echo "IPv4 DNS Servers:"
+
+dig NS "$ISP_DOMAIN" +short |
+while read -r ns; do
+
+    [ -z "$ns" ] && continue
+
+    dig A "$ns" +short |
+    while read -r ip; do
+
+        [ -n "$ip" ] && echo "  - $ip"
+
+    done
+
+done
+
+echo
+echo "IPv6 DNS Servers:"
+
+dig NS "$ISP_DOMAIN" +short |
+while read -r ns; do
+
+    [ -z "$ns" ] && continue
+
+    dig AAAA "$ns" +short |
+    while read -r ip; do
+
+        [ -n "$ip" ] && echo "  - $ip"
+
+    done
+
+done
+
+echo
+echo "Type: ISP"
+echo "------------------------------------------"
+
+done
